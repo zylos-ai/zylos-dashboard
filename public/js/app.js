@@ -485,10 +485,7 @@ function renderToolFeed(tools, p) {
     } else if (current && !current.classList.contains('done')) {
       current.classList.add('done');
       setTimeout(() => {
-        if (current.parentNode) {
-          current.classList.add('removing');
-          current.addEventListener('animationend', () => current.remove(), { once: true });
-        }
+        fadeOutAndRemove(current);
       }, 5000);
     }
   } else if (existingPrompt) {
@@ -506,10 +503,7 @@ function renderToolFeed(tools, p) {
         setTimeout(() => {
           el.classList.add('done');
           setTimeout(() => {
-            if (el.parentNode) {
-              el.classList.add('removing');
-              el.addEventListener('animationend', () => el.remove(), { once: true });
-            }
+            fadeOutAndRemove(el);
           }, 10000);
         }, greyDelay);
       }
@@ -570,15 +564,31 @@ function renderToolFeed(tools, p) {
   for (const id of currentIds) prevToolIds.add(id);
 }
 
+// animationend never fires while the element is display:none (agent detail is
+// [hidden] behind the Fleet view), so back the fade-out with a timer; otherwise
+// removed items pile up and trimFeed re-adds a listener to each of them per tick.
+function fadeOutAndRemove(el, onRemoved) {
+  if (!el.parentNode || el.classList.contains('removing')) return;
+  el.classList.add('removing');
+  let removed = false;
+  const finish = () => {
+    if (removed) return;
+    removed = true;
+    el.remove();
+    onRemoved?.();
+  };
+  el.addEventListener('animationend', finish, { once: true });
+  setTimeout(finish, 500);
+}
+
 function trimFeed(feed) {
-  const items = feed.querySelectorAll('.tool-feed-item');
+  const items = feed.querySelectorAll('.tool-feed-item:not(.removing)');
   if (items.length <= FEED_MAX) return;
   const doneItems = [...items].filter((el) => el.classList.contains('done'));
   let excess = items.length - FEED_MAX;
   for (const el of doneItems) {
     if (excess <= 0) break;
-    el.classList.add('removing');
-    el.addEventListener('animationend', () => el.remove(), { once: true });
+    fadeOutAndRemove(el);
     excess--;
   }
 }
@@ -653,16 +663,12 @@ function renderSubagents(p) {
         if (timeEl) timeEl.textContent = '✓';
         grp.classList.add('done');
         setTimeout(() => {
-          if (grp.parentNode) {
-            grp.classList.add('removing');
-            grp.addEventListener('animationend', () => {
-              grp.remove();
-              if (!list.querySelector('.subagent-group')) {
-                section.classList.remove('visible');
-                section.closest('.runtime-split')?.classList.remove('has-subagents');
-              }
-            }, { once: true });
-          }
+          fadeOutAndRemove(grp, () => {
+            if (!list.querySelector('.subagent-group')) {
+              section.classList.remove('visible');
+              section.closest('.runtime-split')?.classList.remove('has-subagents');
+            }
+          });
         }, 10000);
       }
     }
@@ -715,10 +721,7 @@ function renderSubagents(p) {
           if (statusEl) statusEl.textContent = '✓';
           el.classList.add('done');
           setTimeout(() => {
-            if (el.parentNode) {
-              el.classList.add('removing');
-              el.addEventListener('animationend', () => el.remove(), { once: true });
-            }
+            fadeOutAndRemove(el);
           }, 5000);
         }
       }
