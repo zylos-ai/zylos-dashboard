@@ -1,3 +1,12 @@
+> [!WARNING]
+> **This standalone repository has been archived.**
+>
+> Starting with **zylos-core v1.0.0**, Dashboard is built directly into [`zylos-ai/zylos-core`](https://github.com/zylos-ai/zylos-core) (under `skills/dashboard/`) and is installed automatically by `zylos init` / `zylos upgrade --self`.
+>
+> - **New users / 1.0+ instances:** No separate installation is needed. Upgrade or install via [`zylos-ai/zylos-core`](https://github.com/zylos-ai/zylos-core).
+> - **Bug reports, feature requests, and pull requests:** Please open them in [`zylos-ai/zylos-core`](https://github.com/zylos-ai/zylos-core).
+> - **Legacy 0.9.x instances:** This repository remains available read-only for existing installations, but will not receive further updates.
+
 <p align="center">
   <img src="https://zylos.ai/logo.png" alt="Zylos" height="120">
 </p>
